@@ -1,0 +1,21 @@
+{
+  "name": "storage8763",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Static Storage 8763 site and small two-player WebSocket relay",
+  "main": "serve.js",
+  "scripts": {
+    "start": "node serve.js",
+    "test": "npm run test:relay && npm run test:network && npm run test:android && npm run test:offline",
+    "test:relay": "node tests/relay.test.js",
+    "test:network": "node tests/network.smoke.js",
+    "test:android": "node tests/android.smoke.js",
+    "test:offline": "node tests/offline.smoke.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}

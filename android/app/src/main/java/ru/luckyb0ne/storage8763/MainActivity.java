@@ -167,7 +167,8 @@ public final class MainActivity extends Activity {
     private final class Api24GameWebViewClient extends GameWebViewClient {
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-            // Игра не открывает сайты. Сеть нужна только GameUpdater, а не WebView.
+            // Внешняя навигация запрещена. GameUpdater и явно выбранный игроком
+            // WebSocket relay не открывают сайты внутри этого WebView.
             return !isAllowedGameUri(request.getUrl());
         }
     }

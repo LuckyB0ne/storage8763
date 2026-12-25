@@ -4,7 +4,8 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SRC="$ROOT/android/app/src/main"
-GAME_HTML=${GAME_HTML:-"$ROOT/strg_v3.html"}
+GAME_HTML=${GAME_HTML:-"$ROOT/strg_v4.html"}
+APP_VERSION_CODE=${APP_VERSION_CODE:-2}
 OUT=${OUT:-"$ROOT/Storage-8763.apk"}
 : "${JAVA_HOME:?Укажите JAVA_HOME — JDK 17+}"
 : "${KEYSTORE:?Укажите KEYSTORE — persistent release key, не debug key}"
@@ -22,6 +23,7 @@ for tool in aapt2 d8 zipalign apksigner; do
 done
 [[ -f "$ANDROID_JAR" ]] || { echo "Нет android.jar: $ANDROID_JAR" >&2; exit 1; }
 [[ -f "$GAME_HTML" ]] || { echo "Нет HTML игры: $GAME_HTML" >&2; exit 1; }
+grep -q "android:versionCode=\"$APP_VERSION_CODE\"" "$SRC/AndroidManifest.xml" || { echo "APP_VERSION_CODE не совпадает с AndroidManifest.xml" >&2; exit 1; }
 [[ -f "$KEYSTORE" ]] || { echo "Нет keystore: $KEYSTORE" >&2; exit 1; }
 [[ -f "$KEYSTORE_PASS_FILE" ]] || { echo "Нет файла пароля: $KEYSTORE_PASS_FILE" >&2; exit 1; }
 
@@ -47,7 +49,7 @@ echo '== [1/5] Ресурсы и манифест =='
   -o "$B/base.apk" -I "$ANDROID_JAR" \
   --manifest "$B/stage/AndroidManifest.xml" \
   --min-sdk-version 23 --target-sdk-version 34 \
-  --version-code 1 --version-name "$BUNDLED_VERSION" \
+  --version-code "$APP_VERSION_CODE" --version-name "$BUNDLED_VERSION" \
   --java "$B/gen" -A "$B/stage/assets" "$B/compiled.zip"
 
 echo '== [2/5] Java =='
