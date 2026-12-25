@@ -1,2 +1,130 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Storage №8763</title></head>
-<body style="background:#1a100b;color:#ffe6a3;font-family:monospace"><h1>Storage №8763</h1><p>Тест публикации.</p><p><a href="strg_v1.html" style="color:#6fb3a9">Играть</a></p></body></html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a100b">
+<title>Storage №8763 — пиксельная битва фортов</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%231a100b'/%3E%3Crect x='4' y='3' width='8' height='6' fill='%23c98b54'/%3E%3Crect x='5' y='6' width='2' height='2' fill='%23ffe6a3'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%23ffe6a3'/%3E%3Crect x='3' y='10' width='10' height='3' fill='%236fb3a9'/%3E%3Crect x='6' y='13' width='4' height='2' fill='%23c98b54'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#120c08; --bg:#1a100b; --panel:#2a1c14; --panelHi:#3d2a1e;
+  --cream:#ffe6a3; --creamDim:#c9a86a; --teal:#6fb3a9; --tealHi:#9fd8cf;
+  --orange:#ffb36b; --red:#ff6b6b; --line:#4a3324;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 2px, transparent 2px 4px),
+    radial-gradient(circle at 50% 0%, #3a2416 0%, #1a100b 62%);
+  color:var(--cream);
+  font-family:'Tiny5','Courier New',monospace;
+  min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  padding:22px 14px 40px;
+}
+.wrap{width:100%;max-width:860px}
+.logo{display:block;margin:0 auto 6px;width:min(100%,420px);image-rendering:pixelated}
+h1{font-size:clamp(26px,7vw,46px);text-align:center;margin:6px 0 2px;letter-spacing:1px;
+   text-shadow:0 3px 0 #120c08, 0 0 18px rgba(255,179,107,.25)}
+.sub{text-align:center;color:var(--creamDim);font-size:clamp(12px,3.4vw,15px);margin:0 0 20px}
+.card{background:var(--panel);border:3px solid var(--ink);box-shadow:0 0 0 3px var(--line),0 8px 0 rgba(0,0,0,.35);
+  padding:18px 16px;margin-bottom:18px}
+.card h2{font-size:17px;margin:0 0 12px;color:var(--orange);letter-spacing:.5px}
+.play{display:block;text-align:center;text-decoration:none;background:var(--teal);color:var(--ink);
+  border:3px solid var(--ink);box-shadow:0 5px 0 #3c736b;padding:16px 12px;font-size:clamp(18px,5vw,26px);
+  font-family:inherit;letter-spacing:1px;transition:transform .06s}
+.play:hover{background:var(--tealHi)}
+.play:active{transform:translateY(4px);box-shadow:0 1px 0 #3c736b}
+.ver{text-align:center;color:var(--creamDim);font-size:13px;margin:10px 0 0}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.btn{display:block;text-decoration:none;text-align:center;border:3px solid var(--ink);padding:13px 10px;
+  font-family:inherit;font-size:15px;line-height:1.25;background:var(--panelHi);color:var(--cream);
+  box-shadow:0 4px 0 rgba(0,0,0,.4)}
+.btn small{display:block;font-size:11px;color:var(--creamDim);margin-top:5px}
+.btn.ready{background:var(--orange);color:var(--ink);box-shadow:0 4px 0 #a3661f}
+.btn.ready small{color:#4a2c08}
+.btn.soon{opacity:.62;cursor:not-allowed}
+.btn.soon small{color:var(--red)}
+ul{margin:0;padding-left:20px;line-height:1.6;font-size:14px}
+li{margin-bottom:5px}
+.tag{display:inline-block;background:var(--ink);color:var(--tealHi);border:2px solid var(--line);
+  padding:1px 7px;font-size:11px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+th,td{border:2px solid var(--line);padding:5px 7px;text-align:left}
+th{color:var(--orange);background:#20150e}
+td.n{color:var(--tealHi);white-space:nowrap}
+a{color:var(--tealHi)}
+.foot{text-align:center;color:var(--creamDim);font-size:12px;margin-top:8px;line-height:1.6}
+.pixel{image-rendering:pixelated}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>STORAGE №8763</h1>
+  <p class="sub">Пиксельная битва фортов · вдохновлено игрой Fortz (colburt187, 2014)</p>
+
+  <div class="card">
+    <h2>ИГРАТЬ В БРАУЗЕРЕ</h2>
+    <a class="play" href="strg_v2.html">▶ ИГРАТЬ · ВЕРСИЯ 2</a>
+    <p class="ver">Работает на компьютере и на телефоне. Установка не нужна.</p>
+    <div class="row">
+      <a class="btn" href="strg_v2.html" style="flex:1 1 190px">ОТКРЫТЬ v2<small>текущая версия</small></a>
+      <a class="btn" href="strg_v1.html" style="flex:1 1 190px">ОТКРЫТЬ v1<small>прошлая версия</small></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>СКАЧАТЬ ИГРУ</h2>
+    <div class="btns">
+      <span class="btn soon">ВЕРСИЯ ДЛЯ ТЕЛЕФОНА<small>APK · в работе</small></span>
+      <span class="btn soon">ВЕРСИЯ ДЛЯ ПК<small>portable EXE · в работе</small></span>
+      <a class="btn ready" href="strg_v2.html" download="strg_v2.html">СКАЧАТЬ HTML<small>один файл, открывается в браузере</small></a>
+    </div>
+    <p class="ver">Когда будут готовы APK и portable EXE, кнопки станут активными — ссылки останутся теми же.</p>
+  </div>
+
+  <div class="card">
+    <h2>ЧТО НОВОГО В ВЕРСИИ 2</h2>
+    <ul>
+      <li><span class="tag">КАРТЫ</span>Три полигона собраны по скриншотам оригинальной Fortz: <b>«СВАИ»</b>, <b>«ПЛИТА»</b> и <b>«ВОДНЫЙ РОВ»</b>.</li>
+      <li><span class="tag">КАРТА</span>На «СВАЯХ» левый форт теперь точное зеркало правого — проход с краю больше ничем не перекрыт.</li>
+      <li><span class="tag">ПУШКИ</span>У каждого оружия свой силуэт, свой цвет и своя буква на основании: М, П, К, Г, Р, Ш.</li>
+      <li><span class="tag">ЯЩИКИ</span>Теперь на ящике нарисовано то, что внутри: патрон, бомба, дрон, две собачьи головы или крест. Над падающим ящиком видна подпись.</li>
+      <li><span class="tag">ИНТЕРФЕЙС</span>В HUD появились иконки прочности, блоков и оружия, а сверху — постоянная легенда ящиков.</li>
+      <li><span class="tag">ПРАВИЛА</span>На картах из Fortz блоки висят в воздухе, как в оригинале. В рву вода отнимает прочность.</li>
+      <li><span class="tag">ПОЧИНЕНО</span>Убрана поломка, из-за которой файл игры не запускался в браузере.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>РАЗМЕРЫ СПРАЙТОВ ДЛЯ ПИКСЕЛЬ-АРТА</h2>
+    <p class="ver" style="text-align:left;margin:0 0 8px">Холсты удобно делать ровно такого размера — один пиксель рисунка = один пиксель игры.</p>
+    <table>
+      <tr><th>Объект</th><th>Размер, px</th></tr>
+      <tr><td>Блок (любой материал)</td><td class="n">24 × 24</td></tr>
+      <tr><td>Боец игрока</td><td class="n">16 × 28</td></tr>
+      <tr><td>Пушка (корпус + ствол)</td><td class="n">64 × 28</td></tr>
+      <tr><td>Ящик с припасами</td><td class="n">26 × 24</td></tr>
+      <tr><td>Иконка содержимого ящика</td><td class="n">12 × 8</td></tr>
+      <tr><td>Дрон</td><td class="n">20 × 16</td></tr>
+      <tr><td>Киберпёс</td><td class="n">20 × 12</td></tr>
+      <tr><td>Дирижабль «Сборщик»</td><td class="n">136 × 80</td></tr>
+      <tr><td>Бомба авиаудара</td><td class="n">12 × 38</td></tr>
+      <tr><td>Снаряды</td><td class="n">12 × 12 … 36 × 12</td></tr>
+      <tr><td>Иконки HUD (сердце, кирпич, пушка)</td><td class="n">8 × 7</td></tr>
+      <tr><td>Клетка уровня</td><td class="n">24 × 24</td></tr>
+      <tr><td>Игровое поле</td><td class="n">960 × 480</td></tr>
+      <tr><td>Весь кадр с HUD</td><td class="n">960 × 540</td></tr>
+    </table>
+  </div>
+
+  <p class="foot">
+    Графика, код, музыка и звуки сделаны для этой сборки.<br>
+    Шрифты Tiny5 и Pixelify Sans распространяются по лицензии SIL Open Font License 1.1.
+  </p>
+</div>
+</body>
+</html>
