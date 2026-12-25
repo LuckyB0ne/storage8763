@@ -4,8 +4,8 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SRC="$ROOT/android/app/src/main"
-GAME_HTML=${GAME_HTML:-"$ROOT/strg_v4.html"}
-APP_VERSION_CODE=${APP_VERSION_CODE:-2}
+GAME_HTML=${GAME_HTML:-"$ROOT/strg_v5.html"}
+APP_VERSION_CODE=${APP_VERSION_CODE:-3}
 OUT=${OUT:-"$ROOT/Storage-8763.apk"}
 : "${JAVA_HOME:?Укажите JAVA_HOME — JDK 17+}"
 : "${KEYSTORE:?Укажите KEYSTORE — persistent release key, не debug key}"

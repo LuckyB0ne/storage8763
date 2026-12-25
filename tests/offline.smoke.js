@@ -3,20 +3,22 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-const htmlPath = process.argv[2] ? require('path').resolve(process.argv[2]) : require('path').join(__dirname, '..', 'strg_v4.html');
+const htmlPath = process.argv[2] ? require('path').resolve(process.argv[2]) : require('path').join(__dirname, '..', 'strg_v5.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 
 const errors = [], failures = [];
 function fail(message) { failures.push(message); console.error('FAIL ' + message); }
+function check(name, ok, detail = '') { if (ok) console.log('OK  ' + name); else fail(name + (detail ? ': ' + detail : '')); }
 const vc = new VirtualConsole();
 vc.on('jsdomError', e => errors.push('jsdomError: ' + (e.message || e)));
 vc.on('error', (...a) => errors.push('console.error: ' + a.join(' ')));
 
-function fakeCtx() {
+function fakeCtx(window) {
   const grad = { addColorStop() {} };
   const c = new Proxy({}, {
     get(t, k) {
       if (k === 'canvas') return { width: 960, height: 540 };
+      if (k === 'fillText') return text => { const a = window.__drawTexts || (window.__drawTexts = []); a.push(String(text)); };
       if (k === 'measureText') return () => ({ width: 20 });
       if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => grad;
       if (k === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(Math.max(4, w * h * 4)), width: w, height: h });
@@ -40,7 +42,7 @@ const dom = new JSDOM(html, {
   beforeParse(window) {
     // поддельный 2D-контекст для всех канвасов
     window.HTMLCanvasElement.prototype.getContext = function () {
-      if (!this.__ctx) this.__ctx = fakeCtx();
+      if (!this.__ctx) this.__ctx = fakeCtx(window);
       return this.__ctx;
     };
     window.AudioContext = function () {
@@ -117,18 +119,15 @@ setTimeout(() => {
       const ctx = cv.getContext('2d');
       const pal = resolvePalette(S);
       applyPalette(pal);
-      let t = { id:1, col:5, row:5, x:120, baseY:144, owner:1, facing:1, angle:-0.3, weapon:'mortar', mag:3, reserve:3, reloading:false, reloadT:0, reloadDur:1, muzzle:0, recoil:0, spin:0 };
-      for (const wk of WEAPON_ORDER) { t.weapon = wk; t.muzzle = 0.2; t.reloading = true; drawTurretSprite(ctx, t, 1.5, {}); drawTurretSprite(ctx, t, 1.5, {editor:true}); }
+      let t = { id:1, col:5, row:5, x:120, baseY:144, owner:1, facing:1, angle:-0.3, weapon:'mortar', muzzle:0, recoil:0, spin:0 };
+      for (const wk of WEAPON_ORDER) { t.weapon = wk; t.muzzle = 0.2; drawTurretSprite(ctx, t, 1.5, {}); drawTurretSprite(ctx, t, 1.5, {editor:true}); }
       t.owner = 2; t.facing = -1;
       for (const wk of WEAPON_ORDER) { t.weapon = wk; drawTurretSprite(ctx, t, 2.5, {}); }
-      for (const k of CRATE_ORDER) { drawCrateSprite(ctx, k, 100, 100, 1, {}); drawCrateIcon(ctx, k, 10, 10, 1); drawCrateLabel(ctx, k, 100, 60, 1); }
+      for (const k of CRATE_ORDER) { drawCrateSprite(ctx, k, 100, 100, 1, {}); drawCrateIcon(ctx, k, 10, 10, 1); }
       for (const k of CRATE_ORDER) { drawCrateWithChute(ctx, {x:100,y:100,w:20,h:18,chute:true,t:1,phase:1,kind:k}, 1.2); drawCrateWithChute(ctx, {x:100,y:100,w:20,h:18,chute:false,t:1,phase:1,kind:k}, 1.2); }
-      drawCrateLegend(ctx, 480, 5, false);
-      drawCrateLegend(ctx, 480, 5, true);
       drawWater(ctx, {c0:11,c1:28,tick:0}, 1.3);
       drawWater(ctx, null, 1.3);
-      pxHeart(ctx, 10, 10, '#fff', 1); pxBrick(ctx, 20, 10, 1);
-      for (const wk of WEAPON_ORDER) pxGun(ctx, 30, 10, wk, 1);
+      pxHeart(ctx, 10, 10, '#fff', 1);
       'DRAW OK'
     `);
     console.log('OK  отрисовка всех спрайтов (пушки, ящики, вода, иконки)');
@@ -153,10 +152,111 @@ setTimeout(() => {
       fail(l.id + ' frame exception: ' + e.message); console.log('!!  кадр ' + l.id + ': ' + e.message + '\n' + (e.stack || '').split('\n').slice(1, 3).join('\n')); }
   }
 
+  // Focused v5 mechanics: one canonical pool is spent by every shot and block.
+  try {
+    const r = JSON.parse(w.eval(`(()=>{
+      const g = __svalka.startLevel('doublewall', {mode:'duel'});
+      g.crates.length = 0; g.supply.timer = 999; g.banner = null;
+      const p = g.players[1], own = g.turrets.filter(t => t.owner === 1);
+      p.ammo = 2; p.ammoTimer = 0; p.mounted = null;
+      const shots0 = p.stats.shots, built0 = p.stats.built;
+      const a = own[0], b = own[1]; a.cooldown = 0; b.cooldown = 0;
+      attemptFire(g, p, a, WEAPONS[a.weapon]);
+      const afterFirst = p.ammo;
+      b.cooldown = 0; attemptFire(g, p, b, WEAPONS[b.weapon]);
+      const afterSecond = p.ammo, shotsAtZero = p.stats.shots;
+      a.cooldown = 0; attemptFire(g, p, a, WEAPONS[a.weapon]);
+      const zeroShotBlocked = p.ammo === 0 && p.stats.shots === shotsAtZero;
+      // Use the real grounded tryBuild path for the last unit, not only its primitive.
+      p.ammo = 1; p.buildCd = 0; p.x = 10; p.y = GROUND_Y - p.h; p.onGround = true; p.facing = 1; p.mounted = null;
+      const buildIdx = (ROWS - 1) * COLS + 1, buildTargetEmpty = !g.cells[buildIdx];
+      const placed = buildTargetEmpty && tryBuild(g, p);
+      const placedCorrect = placed && g.cells[buildIdx] && g.cells[buildIdx].type === 'brick';
+      const afterBuild = p.ammo;
+      let zeroCell = null;
+      for (let r = 0; r < ROWS && !zeroCell; r++) for (let c = 0; c < COLS && !zeroCell; c++) {
+        if (!g.cells[r * COLS + c] && (r === ROWS - 1 || g.cells[(r + 1) * COLS + c])) zeroCell = {c,r};
+      }
+      const zeroBuildBlocked = !!zeroCell && !placePlayerBlock(g, p, zeroCell.c, zeroCell.r, null) && p.ammo === 0;
+      // A different empty supported cell proves that zero ammo, not occupancy, blocks tryBuild.
+      p.x = 34; p.y = GROUND_Y - p.h; p.onGround = true; p.buildCd = 0;
+      const zeroIdx = (ROWS - 1) * COLS + 2, zeroTargetEmpty = !g.cells[zeroIdx];
+      const zeroTryBuildBlocked = zeroTargetEmpty && !tryBuild(g, p) && !g.cells[zeroIdx] && p.ammo === 0;
+      return JSON.stringify({afterFirst,afterSecond,zeroShotBlocked,placed,placedCorrect,afterBuild,zeroBuildBlocked,zeroTargetEmpty,zeroTryBuildBlocked,
+        shotsSpent:p.stats.shots - shots0 === 2, blockSpent:p.stats.built - built0 === 1,
+        turretFieldsRetired:own.every(t => !('mag' in t) && !('reserve' in t) && !('reloading' in t)),
+        weaponFieldsRetired:WEAPON_ORDER.every(k => !('mag' in WEAPONS[k]) && !('reserve' in WEAPONS[k]) && !('reload' in WEAPONS[k]))});
+    })()`));
+    check('shared ammo: first shot spends one', r.afterFirst === 1, JSON.stringify(r));
+    check('shared ammo: second turret spends the same pool', r.afterSecond === 0 && r.shotsSpent, JSON.stringify(r));
+    check('shared ammo: zero blocks another shot', r.zeroShotBlocked, JSON.stringify(r));
+    check('shared ammo: grounded tryBuild spends the last unit', r.placed && r.placedCorrect && r.afterBuild === 0 && r.blockSpent, JSON.stringify(r));
+    check('shared ammo: zero blocks placement primitives and tryBuild', r.zeroBuildBlocked && r.zeroTargetEmpty && r.zeroTryBuildBlocked, JSON.stringify(r));
+    check('separate magazines and reload fields are retired', r.turretFieldsRetired && r.weaponFieldsRetired, JSON.stringify(r));
+  } catch (e) { fail('shared ammo regression exception: ' + e.stack); }
+
+  // Both jumping and falling overlap pickups work before the crate lands.
+  try {
+    const r = JSON.parse(w.eval(`(()=>{
+      function trial(vy, chute) {
+        const g = __svalka.startLevel('rustyard', {mode:'duel'});
+        g.crates.length = 0; g.supply.timer = 999; g.ship.active = false; g.banner = null;
+        const p = g.players[1], foe = g.players[2];
+        p.x = 100; p.y = 120; p.vx = 0; p.vy = vy; p.onGround = false; p.ammo = 10; p.ammoTimer = 0; p.mounted = null;
+        foe.x = 800; foe.y = 400; foe.vx = 0; foe.vy = 0;
+        const cr = spawnCrate(g, 'ammo', p.x + p.w / 2, p.y, {chute,life:30});
+        cr.vy = chute ? 0 : 220; cr.landed = false;
+        const airborne = !p.onGround && !cr.landed;
+        updateCrates(g, 1 / 60);
+        return {airborne,ammo:p.ammo,collected:p.stats.crates === 1,removed:!g.crates.includes(cr),crateLanded:cr.landed};
+      }
+      return JSON.stringify({jump:trial(-180, true),fall:trial(240, false)});
+    })()`));
+    for (const kind of ['jump', 'fall']) {
+      const t = r[kind];
+      check('airborne crate pickup: ' + kind, t.airborne && !t.crateLanded && t.collected && t.removed && t.ammo === 15, JSON.stringify(t));
+    }
+  } catch (e) { fail('airborne pickup regression exception: ' + e.stack); }
+
+  // HUD contains only identity/HP/shared ammo on two side panels; crate text is gone.
+  try {
+    const r = JSON.parse(w.eval(`(()=>{
+      const g = __svalka.startLevel('doublewall', {mode:'duel'}); g.banner = null;
+      g.players[1].hp = 83; g.players[2].hp = 61; g.players[1].ammo = 7; g.players[2].ammo = 9;
+      const cv = document.createElement('canvas'); cv.width = 960; cv.height = 540; const ctx = cv.getContext('2d');
+      const panels = [], original = drawHudPanel; window.__drawTexts = [];
+      drawHudPanel = function(c,x,y,w,h,a) { panels.push({x,y,w,h}); return original(c,x,y,w,h,a); };
+      drawHud(ctx, g, g.time); drawHudPanel = original;
+      const texts = window.__drawTexts.slice();
+      const allowed = [playerLabel(g,1),playerLabel(g,2),'83 / 100','61 / 100','ПАТРОНЫ 7','ПАТРОНЫ 9'];
+      window.__drawTexts = [];
+      drawCrateWithChute(ctx, {x:100,y:100,w:20,h:18,chute:true,t:1,phase:1,kind:'ammo'}, 1.2);
+      const crateTexts = window.__drawTexts.slice();
+      return JSON.stringify({panels,texts,allowed,crateTexts,onlyHud:texts.length === 6 && texts.every(t => allowed.includes(t)) && allowed.every(t => texts.includes(t)),
+        noCrateLabels:crateTexts.length === 0,
+        labelFunctionsRemoved:typeof drawCrateLabel === 'undefined' && typeof drawCrateLegend === 'undefined'});
+    })()`));
+    check('HUD has exactly two side panels and no bottom-center panel', JSON.stringify(r.panels) === JSON.stringify([{x:8,y:481,w:464,h:56},{x:488,y:481,w:464,h:56}]), JSON.stringify(r.panels));
+    check('HUD text is only name, HP and shared ammo', r.onlyHud, JSON.stringify(r.texts));
+    check('crate legend, letter designations and individual labels are removed', r.noCrateLabels && r.labelFunctionsRemoved, JSON.stringify(r.crateTexts));
+  } catch (e) { fail('HUD regression exception: ' + e.stack); }
+
+  // Inspect the real startBattle banner and advance the real simulation clock.
+  try {
+    S.startLevel('rustyard', {mode:'duel'});
+    const initial = JSON.parse(w.eval(`JSON.stringify({text:game.banner && game.banner.text,duration:game.banner ? game.banner.until - game.time : -1})`));
+    check('start banner duration is at most three seconds', initial.text && initial.text.startsWith('БОЙ НАЧАЛСЯ') && initial.duration > 0 && initial.duration <= 3, JSON.stringify(initial));
+    S.step(131, 1 / 60);
+    const beforeExpiry = w.eval(`!!game.banner && game.banner.text.startsWith('БОЙ НАЧАЛСЯ')`);
+    S.step(3, 1 / 60);
+    const expired = w.eval(`game.banner === null`);
+    check('start banner follows its actual 2.2 second expiry', beforeExpiry && expired, JSON.stringify({beforeExpiry,expired,time:w.eval('game.time')}));
+  } catch (e) { fail('start banner regression exception: ' + e.stack); }
+
   console.log('\n=== ВСЕГО ОШИБОК В КОНСОЛИ:', errors.length);
   errors.slice(0, 25).forEach(e => console.log('   -', e));
   if (errors.length) fail('browser console errors: ' + errors.length);
   if (failures.length) { console.error('offline smoke: ' + failures.length + ' failure(s)'); process.exit(1); }
-  console.log('offline smoke: 9 maps, sprites and full frames passed');
+  console.log('offline smoke: 9 maps, sprites, full frames and 13 focused v5 regressions passed');
   process.exit(0);
 }, 900);

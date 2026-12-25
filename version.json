@@ -1,9 +1,9 @@
 {
-  "contentCode": 4,
+  "contentCode": 5,
   "minShellCode": 1,
-  "version": "1.3",
-  "url": "https://luckyb0ne.github.io/storage8763/strg_v4.html",
-  "sha256": "48fee2cbfd1d1299dccc251919909b293ba2975ce2913f05fa6449cf9c777f51",
-  "bytes": 2073838,
-  "notes": "Внутреннее обновление игры. APK заменять не нужно; настройки и полигоны сохранятся."
+  "version": "1.4",
+  "url": "https://luckyb0ne.github.io/storage8763/strg_v5.html",
+  "sha256": "f089d8ffb6450d93a5445247af60f1cc314816dd47ccf564ec6b8726554f1072",
+  "bytes": 2060778,
+  "notes": "Storage 1.4: общие патроны для выстрелов и блоков, упрощённый HUD и подбор ящиков в воздухе. Настройки и полигоны сохранятся; native shell 1 совместим."
 }

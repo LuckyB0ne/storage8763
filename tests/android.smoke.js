@@ -1,6 +1,6 @@
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
-const html = fs.readFileSync(require('path').join(__dirname, '..', 'strg_v4.html'), 'utf8');
+const html = fs.readFileSync(require('path').join(__dirname, '..', 'strg_v5.html'), 'utf8');
 const errors = [], checks = [], updateCalls = [];
 const nativeData = new Map();
 nativeData.set('svalka_robots_settings_v1', JSON.stringify({controlMode:'desktop',mode:'duel',stick:'cross',fullscreen:true,themeId:'rust'}));
@@ -35,7 +35,7 @@ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,virtua
     getString:(k,f)=>['svalka_robots_settings_v1','svalka_robots_levels_v1','svalka_robots_draft_v1'].includes(k)&&nativeData.has(k)?nativeData.get(k):f,
     setString:(k,v)=>{if(!['svalka_robots_settings_v1','svalka_robots_levels_v1','svalka_robots_draft_v1'].includes(k))return false;nativeData.set(k,String(v));return true;},
     removeString:k=>{if(!['svalka_robots_settings_v1','svalka_robots_levels_v1','svalka_robots_draft_v1'].includes(k))return false;nativeData.delete(k);return true;},
-    getContentInfo:()=>JSON.stringify({version:'1.3',code:4,shellCode:1,canRollback:false}),
+    getContentInfo:()=>JSON.stringify({version:'1.4',code:5,shellCode:1,canRollback:false}),
     checkForUpdates:manual=>{updateCalls.push(manual);}
   };
   w.localStorage.setItem('svalka_robots_levels_v1', JSON.stringify([{id:'legacy-level'}]));
@@ -50,7 +50,7 @@ setTimeout(()=>{
     check('legacy levels migrate to native storage',nativeData.get('svalka_robots_levels_v1')==='[{\"id\":\"legacy-level\"}]'&&w.localStorage.getItem('svalka_robots_levels_v1')===null,nativeData.get('svalka_robots_levels_v1'));
     check('legacy draft migrates to native storage',nativeData.get('svalka_robots_draft_v1')==='{\"id\":\"legacy-draft\",\"rows\":[]}'&&w.localStorage.getItem('svalka_robots_draft_v1')===null,nativeData.get('svalka_robots_draft_v1'));
     if(!S)throw new Error('no __svalka');
-    check('Android content identity',S.content.android===true&&S.content.version==='1.3'&&S.content.code===4,JSON.stringify(S.content));
+    check('Android content identity',S.content.android===true&&S.content.version==='1.4'&&S.content.code===5,JSON.stringify(S.content));
     check('desktop saved mode is rejected',w.eval('S.controlMode')==='mobile'&&w.eval('S.mode')==='ai'&&w.eval('S.fullscreen')===false,JSON.stringify(w.eval('({mode:S.controlMode,game:S.mode,fs:S.fullscreen,stick:S.stick})')));
     check('cross touch scheme retained',w.eval('S.stick')==='cross'&&S.touch.active===true&&S.touch.stick==='cross',JSON.stringify(S.touch));
     check('Android root class',w.document.documentElement.classList.contains('android-shell'));
@@ -60,7 +60,8 @@ setTimeout(()=>{
     const update=w.document.querySelector('#androidUpdateButton');
     check('manual update button visible',update&&!update.classList.contains('hidden'));
     update.click();check('manual update calls native bridge',updateCalls.length===1&&updateCalls[0]===true,JSON.stringify(updateCalls));
-    check('version lower-right label',w.document.querySelector('#versionLabel').textContent==='ВЕРСИЯ 1.3');
+    check('version lower-right label',w.document.querySelector('#versionLabel').textContent==='ВЕРСИЯ 1.4');
+    check('obsolete reload controls are absent',!w.document.querySelector('[data-hold="reload"]')&&w.eval("!TOUCH_ACTS.includes('reload')&&!('reload' in TOUCH.btnCounts)&&!BIND_ACTIONS.some(a=>a.id==='reload')&&!('reload' in S.binds.p1)&&!('reload' in mergeSettings({binds:{p1:{reload:'KeyR'},p2:{reload:'ShiftRight'}}}).binds.p1)"));
     const visibleButtons=Array.from(w.document.querySelectorAll('button')).filter(b=>w.getComputedStyle(b).display!=='none').map(b=>b.textContent.trim());
     check('no visible APK/EXE download buttons',!visibleButtons.some(t=>/APK|EXE|СКАЧАТЬ/i.test(t)),visibleButtons.filter(t=>/APK|EXE|СКАЧАТЬ/i.test(t)).join(','));
     w.eval("lsSet('svalka_robots_levels_v1',[{id:'native-test'}])");
@@ -79,7 +80,7 @@ setTimeout(()=>{
     check('back from help handled',w.eval('handleBackAction()')===true&&S.screen==='menu');
     S.startLevel('rustyard',{mode:'duel'});check('duel cannot be started in APK',w.eval('__svalka.game.mode')==='ai');
     S.startLevel('rustyard',{mode:'online'});check('explicit online mode remains available',w.eval('__svalka.game.mode')==='online');
-    check('HTML title matches content',w.document.title.includes('версия 1.3'),w.document.title);
+    check('HTML title matches content',w.document.title.includes('версия 1.4'),w.document.title);
     let cleartextError='';try{w.eval("netNormalizeRelay('ws://example.ru/ws')");}catch(e){cleartextError=String(e.message);}
     check('APK rejects cleartext relay',cleartextError.includes('wss://'),cleartextError);
     check('APK accepts secure relay',w.eval("netNormalizeRelay('wss://example.ru/ws')")==='wss://example.ru/ws');

@@ -10,7 +10,7 @@ const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const WS = require('ws');
 const { createStorageServer, PROTOCOL } = require('../serve.js');
-const html = fs.readFileSync(require('path').join(__dirname, '..', 'strg_v4.html'), 'utf8');
+const html = fs.readFileSync(require('path').join(__dirname, '..', 'strg_v5.html'), 'utf8');
 
 class BrowserWebSocket {
   constructor(url) {
@@ -149,7 +149,13 @@ function storageSnapshot(window) {
     assert.strictEqual(guest.eval('game.netStartsAt'), countdownAt, 'early snapshot cleared countdown');
     assert.ok(guest.eval('netCountdownActive(game)'), 'early snapshot unlocked guest input');
     guest.eval('NET.lastSnapshotSeq = 0');
-    host.eval('game.netStartsAt = 0'); guest.eval('game.netStartsAt = 0');
+    // Drive the real countdown-to-battle transition and inspect its own banner.
+    host.eval('game.netStartsAt = Date.now() - 1'); guest.eval('game.netStartsAt = Date.now() - 1');
+    manualFrame(host); manualFrame(guest);
+    for (const w of [host, guest]) {
+      const onlineBanner = JSON.parse(w.eval('JSON.stringify({text:game.banner && game.banner.text,duration:game.banner ? game.banner.until - game.time : -1,countdown:game.netStartsAt})'));
+      assert.ok(onlineBanner.text && onlineBanner.text.startsWith('БОЙ НАЧАЛСЯ') && onlineBanner.duration > 0 && onlineBanner.duration <= 3 && onlineBanner.countdown === 0, 'online start banner timing/transition is wrong');
+    }
     const initialText = host.eval('JSON.stringify({type:"message",data:{v:1,type:"snapshot",seq:1,state:netSnapshot(game)}})');
     const size = Buffer.byteLength(initialText, 'utf8');
     console.log('initial snapshot UTF-8 bytes:', size, 'JS characters:', initialText.length);
@@ -174,6 +180,27 @@ function storageSnapshot(window) {
     const guestTime = guest.eval('game.time'); manualFrame(guest);
     assert.strictEqual(guest.eval('game.time'), guestTime, 'guest simulated authoritative physics');
 
+    // One shot and one placed block spend the same authoritative player pool;
+    // the guest receives only that pool, never independent turret magazines.
+    const sharedNet = JSON.parse(host.eval(`(()=>{
+      const p = game.players[1], other = game.players[2], t = game.turrets.find(x => x.owner === 1);
+      p.ammo = 2; other.ammo = 9; t.cooldown = 0; t.falling = false;
+      attemptFire(game, p, t, WEAPONS[t.weapon]);
+      const afterShot = p.ammo;
+      let cell = null;
+      for (let r = 0; r < ROWS && !cell; r++) for (let c = 0; c < COLS && !cell; c++) {
+        if (!game.cells[r * COLS + c] && (r === ROWS - 1 || game.cells[(r + 1) * COLS + c])) cell = {c,r};
+      }
+      const placed = !!cell && placePlayerBlock(game, p, cell.c, cell.r, null);
+      netHostSnapshot(true);
+      return JSON.stringify({afterShot,afterBuild:p.ammo,other:other.ammo,placed,cell,seq:NET.lastSnapshotSeq});
+    })()`));
+    assert.strictEqual(sharedNet.afterShot, 1); assert.ok(sharedNet.placed); assert.strictEqual(sharedNet.afterBuild, 0);
+    await waitFor(() => guest.eval('NET.lastSnapshotSeq >= ' + sharedNet.seq) && guest.eval('game.players[1].ammo') === 0, 'shared ammo shot/block snapshot');
+    assert.strictEqual(guest.eval('game.players[2].ammo'), sharedNet.other, 'other player ammo was not replicated');
+    assert.strictEqual(guest.eval('game.cells[' + sharedNet.cell.r + ' * COLS + ' + sharedNet.cell.c + '].type'), 'brick', 'placed block was not replicated');
+    assert.ok(guest.eval(`game.turrets.every(t => !('mag' in t) && !('reserve' in t) && !('reloading' in t)) && !('mag' in NET_TURRET_SPEC) && !('reserve' in NET_TURRET_SPEC) && !('reloading' in NET_TURRET_SPEC)`), 'legacy turret ammo fields remain on the wire');
+
     // A bad packet is rejected atomically: same game object, same sequence,
     // no pause, and no writes to any of the three private game-storage keys.
     guest.eval('window.__verifiedGame = game');
@@ -187,6 +214,10 @@ function storageSnapshot(window) {
     badArray.projectiles = Array.from({ length:257 }, () => badArray.projectiles[0] || earlyState.projectiles[0] || null);
     packet(guest, { v:PROTOCOL, type:'snapshot', seq:verifiedSeq + 2, state:badArray }, 'netHandleGame');
     assert.ok(guest.eval('game === window.__verifiedGame && NET.lastSnapshotSeq === ' + verifiedSeq), 'oversize state array was accepted');
+    const legacyMagazine = JSON.parse(guest.eval('JSON.stringify(netSnapshot(game))'));
+    legacyMagazine.turrets[0].mag = 99;
+    packet(guest, { v:PROTOCOL, type:'snapshot', seq:verifiedSeq + 3, state:legacyMagazine }, 'netHandleGame');
+    assert.ok(guest.eval('game === window.__verifiedGame && NET.lastSnapshotSeq === ' + verifiedSeq), 'legacy independent magazine field was accepted');
     assert.deepStrictEqual(storageSnapshot(host), hostStorage, 'host game storage changed');
     assert.deepStrictEqual(storageSnapshot(guest), guestStorage, 'guest game storage changed');
 

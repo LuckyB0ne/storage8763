@@ -3,9 +3,9 @@
 
 The HTML remains the source of truth for display version and content code.
 Example (from the repository root):
-    python3 android/make_version.py strg_v4.html
+    python3 android/make_version.py strg_v5.html
 Future content release:
-    python3 android/make_version.py strg_v5.html --min-shell-code 1
+    python3 android/make_version.py strg_v6.html --min-shell-code 1
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def config_int(name: str) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("html", type=Path, help="self-contained game HTML, for example strg_v4.html")
+    parser.add_argument("html", type=Path, help="self-contained game HTML, for example strg_v5.html")
     parser.add_argument("--output", type=Path, default=ROOT / "version.json")
     parser.add_argument("--min-shell-code", type=int, default=None)
     parser.add_argument("--notes", default="Внутреннее обновление игры. APK заменять не нужно; настройки и полигоны сохранятся.")
