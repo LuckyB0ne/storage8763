@@ -25,6 +25,7 @@ body{
 }
 .wrap{width:100%;max-width:860px}
 .logo{display:block;margin:0 auto 6px;width:min(100%,420px);image-rendering:pixelated}
+.app-icon{display:block;width:96px;height:96px;margin:0 auto 12px;image-rendering:pixelated;border:3px solid var(--line);box-shadow:0 5px 0 rgba(0,0,0,.35)}
 h1{font-size:clamp(26px,7vw,46px);text-align:center;margin:6px 0 2px;letter-spacing:1px;
    text-shadow:0 3px 0 #120c08, 0 0 18px rgba(255,179,107,.25)}
 .sub{text-align:center;color:var(--creamDim);font-size:clamp(12px,3.4vw,15px);margin:0 0 20px}
@@ -63,28 +64,42 @@ a{color:var(--tealHi)}
 <body>
 <div class="wrap">
 
+  <img class="app-icon" src="assets/images/storage8763-icon-192.png" alt="Storage №8763 — робот на градиентном фоне" width="96" height="96">
   <h1>STORAGE №8763</h1>
   <p class="sub">Пиксельная битва фортов · вдохновлено игрой Fortz (colburt187, 2014)</p>
 
   <div class="card">
     <h2>ИГРАТЬ В БРАУЗЕРЕ</h2>
     <a class="play" href="play.html">▶ ИГРАТЬ · ТЕКУЩАЯ ВЕРСИЯ</a>
-    <p class="ver">Работает на компьютере и на телефоне. Установка не нужна.<br>Эта ссылка остаётся прежней после обновлений; старые сборки сохраняются как бекапы.</p>
+    <p class="ver">Текущая версия <b>1.2</b>. Работает на компьютере и на телефоне. Установка не нужна.<br>Эта ссылка остаётся прежней после обновлений; старые сборки сохраняются как бекапы.</p>
   </div>
 
   <div class="card">
     <h2>СКАЧАТЬ ИГРУ</h2>
     <div class="btns">
-      <span class="btn soon">ВЕРСИЯ ДЛЯ ТЕЛЕФОНА<small>APK · в работе</small></span>
-      <span class="btn soon">ВЕРСИЯ ДЛЯ ПК<small>portable EXE · в работе</small></span>
-      <a class="btn ready" href="strg_v2.html" download="strg_v2.html">СКАЧАТЬ HTML<small>один файл, открывается в браузере</small></a>
+      <a class="btn ready" href="Storage-8763.apk" download="Storage-8763.apk">СКАЧАТЬ APK<small>Android 6.0+ · офлайн-игра · версия 1.2</small></a>
+      <span class="btn soon">ВЕРСИЯ ДЛЯ ПК<small>portable EXE · пока не готов</small></span>
+      <a class="btn ready" href="strg_v3.html" download="strg_v3.html">СКАЧАТЬ HTML<small>версия 1.2 · один файл для браузера</small></a>
     </div>
-    <p class="ver">Когда будут готовы APK и portable EXE, кнопки станут активными — ссылки останутся теми же.</p>
+    <p class="ver">APK подписан и содержит игру внутри — после установки интернет не нужен. Portable EXE в этот релиз не входит.</p>
   </div>
 
   <div class="card">
-    <h2>ЧТО НОВОГО В ВЕРСИИ 2</h2>
+    <h2>ANDROID · STORAGE №8763</h2>
     <ul>
+      <li><span class="tag">ОФЛАЙН</span>Вся графика, звук, карты и код уже внутри APK. Сеть нужна только для проверки обновлений.</li>
+      <li><span class="tag">КАСАНИЕ</span>Джойстик, стрелки и крестовина; клавиатурные и ПК-режимы в приложении не предлагаются.</li>
+      <li><span class="tag">ОБНОВЛЕНИЯ</span>При подключении приложение проверяет GitHub при запуске, периодически и по кнопке в меню. Новый HTML предлагается установить без замены APK.</li>
+      <li><span class="tag">СОХРАНЕНИЯ</span>Настройки, свои полигоны и черновик хранятся в приватной папке приложения и сохраняются при обновлении контента.</li>
+    </ul>
+    <p class="ver">Если Android просит разрешить установку из неизвестного источника, разрешите её только для браузера, из которого скачан этот файл. Перед установкой сверьте SHA-256 с <a href="README.md">README</a>.</p>
+  </div>
+
+  <div class="card">
+    <h2>ЧТО НОВОГО В ВЕРСИИ 1.2</h2>
+    <ul>
+      <li><span class="tag">ВЕРСИЯ</span>Номер 1.2 находится в правом нижнем углу главного меню; предыдущая сборка сохранена как <a href="strg_v2.html">strg_v2.html</a>.</li>
+      <li><span class="tag">ANDROID</span>Добавлены офлайн-APK, сенсорный интерфейс и проверяемое внутреннее обновление контента.</li>
       <li><span class="tag">КАРТЫ</span>Три полигона собраны по скриншотам оригинальной Fortz: <b>«СВАИ»</b>, <b>«ПЛИТА»</b> и <b>«ВОДНЫЙ РОВ»</b>.</li>
       <li><span class="tag">КАРТА</span>На «СВАЯХ» левый форт теперь точное зеркало правого — проход с краю больше ничем не перекрыт.</li>
       <li><span class="tag">ПУШКИ</span>У каждого оружия свой силуэт, свой цвет и своя буква на основании: М, П, К, Г, Р, Ш.</li>

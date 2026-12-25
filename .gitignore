@@ -1,2 +1,12 @@
 google_drive/
 build/
+__pycache__/
+*.pyc
+android/build/
+android/local.properties
+android/signing/
+android/app/src/main/assets/game.html
+.android-tools/
+*.jks
+*.keystore
+*.apk.idsig

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="window_background">#1A100B</color>
+    <color name="accent">#F0B878</color>
+    <color name="sky_top">#C59A6E</color>
+    <color name="sky_mid">#B98A5E</color>
+    <color name="sky_low">#A77750</color>
+</resources>
