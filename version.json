@@ -1,9 +1,9 @@
 {
-  "contentCode": 5,
+  "contentCode": 6,
   "minShellCode": 1,
-  "version": "1.4",
-  "url": "https://luckyb0ne.github.io/storage8763/strg_v5.html",
-  "sha256": "f089d8ffb6450d93a5445247af60f1cc314816dd47ccf564ec6b8726554f1072",
-  "bytes": 2060778,
-  "notes": "Storage 1.4: общие патроны для выстрелов и блоков, упрощённый HUD и подбор ящиков в воздухе. Настройки и полигоны сохранятся; native shell 1 совместим."
+  "version": "1.5",
+  "url": "https://luckyb0ne.github.io/storage8763/strg_v6.html",
+  "sha256": "e5403c89ecedc5d5ccd09f55d03d1deebdeccfca132f6b9c46f3ff4601b3fdc3",
+  "bytes": 2060859,
+  "notes": "Storage 1.5: общие патроны для выстрелов и блоков, упрощённый HUD, подбор ящиков в воздухе и исправленная сенсорная справка. Настройки и полигоны сохранятся; native shell 1 совместим."
 }

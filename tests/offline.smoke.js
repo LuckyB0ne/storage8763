@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-const htmlPath = process.argv[2] ? require('path').resolve(process.argv[2]) : require('path').join(__dirname, '..', 'strg_v5.html');
+const htmlPath = process.argv[2] ? require('path').resolve(process.argv[2]) : require('path').join(__dirname, '..', 'strg_v6.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 
 const errors = [], failures = [];
@@ -253,10 +253,22 @@ setTimeout(() => {
     check('start banner follows its actual 2.2 second expiry', beforeExpiry && expired, JSON.stringify({beforeExpiry,expired,time:w.eval('game.time')}));
   } catch (e) { fail('start banner regression exception: ' + e.stack); }
 
+  // The visible help and touch controls must not advertise a retired reload action.
+  try {
+    const r = JSON.parse(w.eval(`JSON.stringify({
+      oldWording:document.body.textContent.includes('блок и заряд'),
+      reloadButtons:document.querySelectorAll('[data-hold="reload"]').length,
+      reloadBindings:BIND_ACTIONS.some(a=>a.id==='reload'),
+      downLabel:document.querySelector('[data-hold="down"] .lbl-g')?.textContent,
+      downAria:document.querySelector('[data-hold="down"]')?.getAttribute('aria-label')
+    })`));
+    check('visible touch help and controls have no reload action', !r.oldWording && r.reloadButtons === 0 && !r.reloadBindings && r.downLabel === 'БЛОК' && ['Блок или ствол вниз', 'Вниз'].includes(r.downAria), JSON.stringify(r));
+  } catch (e) { fail('touch help regression exception: ' + e.stack); }
+
   console.log('\n=== ВСЕГО ОШИБОК В КОНСОЛИ:', errors.length);
   errors.slice(0, 25).forEach(e => console.log('   -', e));
   if (errors.length) fail('browser console errors: ' + errors.length);
   if (failures.length) { console.error('offline smoke: ' + failures.length + ' failure(s)'); process.exit(1); }
-  console.log('offline smoke: 9 maps, sprites, full frames and 13 focused v5 regressions passed');
+  console.log('offline smoke: 9 maps, sprites, full frames and 14 focused v6 regressions passed');
   process.exit(0);
 }, 900);

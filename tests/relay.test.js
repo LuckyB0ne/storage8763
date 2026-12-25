@@ -54,9 +54,9 @@ function get(port, pathname) {
     const markdown = await get(port, '/RELAY.md');
     assert.strictEqual(markdown.status, 200);
     assert.match(markdown.headers['content-type'], /^text\/markdown; charset=utf-8/);
-    const game = await get(port, '/strg_v5.html');
+    const game = await get(port, '/strg_v6.html');
     assert.strictEqual(game.status, 200);
-    assert.strictEqual(game.body, fs.readFileSync(require('path').join(__dirname, '..', 'strg_v5.html'), 'utf8'));
+    assert.strictEqual(game.body, fs.readFileSync(require('path').join(__dirname, '..', 'strg_v6.html'), 'utf8'));
 
     // Relay-level malformed input checks are distinct from the game's snapshot
     // schema tests. Error responses must not crash the server or other rooms.

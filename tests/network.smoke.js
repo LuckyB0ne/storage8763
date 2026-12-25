@@ -10,7 +10,7 @@ const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const WS = require('ws');
 const { createStorageServer, PROTOCOL } = require('../serve.js');
-const html = fs.readFileSync(require('path').join(__dirname, '..', 'strg_v5.html'), 'utf8');
+const html = fs.readFileSync(require('path').join(__dirname, '..', 'strg_v6.html'), 'utf8');
 
 class BrowserWebSocket {
   constructor(url) {
