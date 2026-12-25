@@ -1,10 +1,11 @@
 // Простой статический сервер для игры Storage №8763.
-// Отдаёт файлы из папки site/. Привязан к 0.0.0.0, чтобы работал предпросмотр Arena.
+// Отдаёт файлы из корня репозитория (оттуда же их публикует GitHub Pages).
+// Привязан к 0.0.0.0, чтобы работал предпросмотр Arena.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, 'site');
+const ROOT = __dirname;
 const PORT = process.env.PORT || 8080;
 
 const MIME = {
@@ -25,6 +26,11 @@ http.createServer((req, res) => {
   if (urlPath === '/' || urlPath === '') urlPath = '/index.html';
   const filePath = path.join(ROOT, path.normalize(urlPath).replace(/^(\.\.[/\\])+/, ''));
   if (!filePath.startsWith(ROOT)) { res.writeHead(403); return res.end('Forbidden'); }
+  // не отдаём служебные файлы и папки (.git и всё, что начинается с точки)
+  if (path.relative(ROOT, filePath).split(path.sep).some(p => p.startsWith('.'))) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('404 Not Found');
+  }
   fs.readFile(filePath, (err, data) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('404 Not Found'); }
     res.writeHead(200, {
